@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>JobShield AI | Intelligent Job Fraud Detection</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+
+<header class="header">
+
+    <nav class="navbar">
+
+        <a class="brand" href="/">
+
+            <span class="brand-icon">✓</span>
+
+            <span>JobShield<span class="accent"> AI</span></span>
+
+        </a>
+
+        <div class="nav-links">
+
+            <a href="#analysis">Job Analysis</a>
+
+            {% if performance %}
+            <a href="#evaluation">Model Performance</a>
+            {% endif %}
+
+        </div>
+
+    </nav>
+
+</header>
+
+
+<!-- MAIN CONTENT -->
+
+<main class="container">
+
+    <!-- HERO SECTION -->
+
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <h1>
+                Your Career.<br>
+                <span>Your Safety.</span>
+            </h1>
+
+            <p>
+                Analyse job advertisements and recruitment posters
+                using multimodal artificial intelligence.
+                Make more informed decisions before applying.
+            </p>
+
+            <a class="hero-button" href="#analysis">
+                Analyse a Job Advertisement
+                <span>→</span>
+            </a>
+
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+
+            <div class="shield-visual">
+                <span>✓</span>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ANALYSIS WORKSPACE -->
+
+    <section class="workspace" id="analysis">
+
+        <!-- INPUT PANEL -->
+
+        <div class="card input-card">
+
+            <div class="card-heading">
+
+                <div class="heading-icon teal-icon">▤</div>
+
+                <div>
+
+                    <h2>Job Advertisement</h2>
+
+                    <p>Enter details or upload a recruitment poster.</p>
+
+                </div>
+
+            </div>
+
+            <div class="demo-buttons">
+
+                <button
+                    type="button"
+                    class="demo-button"
+                    onclick="loadExample('normal')">
+
+                    ✓ Normal example
+
+                </button>
+
+                <button
+                    type="button"
+                    class="demo-button"
+                    onclick="loadExample('suspicious')">
+
+                    ! Suspicious example
+
+                </button>
+
+            </div>
+
+            {% if error %}
+
+                <div class="error-box" role="alert">
+
+                    {{ error }}
+
+                </div>
+
+            {% endif %}
+
+
+            <form method="POST"
+                  enctype="multipart/form-data"
+                  id="analysisForm">
+
+                <div class="form-group">
+
+                    <label for="job_title">
+
+                        Job Title
+
+                    </label>
+
+                    <input
+                        id="job_title"
+                        name="job_title"
+                        type="text"
+                        maxlength="500"
+                        value="{{ form.get('job_title', '') }}"
+                        placeholder="e.g. Software Developer">
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="job_description">
+
+                        Job Description
+
+                    </label>
+
+                    <textarea
+                        id="job_description"
+                        name="job_description"
+                        rows="7"
+                        maxlength="19500"
+                        placeholder="Paste the job description, salary information, requirements and company details...">{{ form.get('job_description', '') }}</textarea>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="poster">
+
+                        Recruitment Poster
+
+                        <span class="optional">Optional</span>
+
+                    </label>
+
+                    <div class="upload-box">
+
+                        <div class="upload-icon">↑</div>
+
+                        <strong>Upload recruitment poster</strong>
+
+                        <span>PNG, JPG or WEBP · 10 MB limit</span>
+
+                        <input
+                            id="poster"
+                            name="poster"
+                            type="file"
+                            accept=".png,.jpg,.jpeg,.webp">
+
+                        <img
+                            id="imagePreview"
+                            alt="Recruitment poster preview"
+                            hidden>
+
+                    </div>
+
+                </div>
+
+
+                <!-- STRUCTURED METADATA -->
+
+                <details class="metadata"
+                         {% if result %}open{% endif %}>
+
+                    <summary>
+
+                        <span class="summary-icon">⊞</span>
+
+                        Additional Job Information
+
+                    </summary>
+
+                    <div class="metadata-grid">
+
+                        {% for field in fields %}
+
+                        <div class="form-group">
+
+                            <label for="{{ field.name }}">
+
+                                {{ field.label }}
+
+                            </label>
+
+                            <select
+                                id="{{ field.name }}"
+                                name="{{ field.name }}">
+
+                                <option value="Unknown">
+
+                                    Not Provided
+
+                                </option>
+
+                                {% for choice in field.choices %}
+
+                                <option
+                                    value="{{ choice.value }}"
+                                    {% if form.get(field.name) == choice.value %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ choice.label }}
+
+                                </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                </details>
+
+                <button
+                    type="submit"
+                    class="analyse-button"
+                    id="analyseButton">
+
+                    <span>✦</span>
+
+                    Analyse Advertisement
+
+                    <span>→</span>
+
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- RESULT PANEL -->
+
+        <div class="card result-card" aria-live="polite">
+
+            <div class="card-heading">
+
+                <div class="heading-icon blue-icon">◎</div>
+
+                <div>
+
+                    <h2>Risk Analysis</h2>
+
+                    <p>Model prediction and potential warning signs.</p>
+
+                </div>
+
+            </div>
+
+
+            {% if result %}
+
+                <div class="result-status
+                    {{ 'suspicious' if result['Is Suspicious']
+                       else ('review' if result['Review Required']
+                       else 'lower-risk') }}">
+
+                    <div class="risk-ring"
+                         style="--score: {{ result['Risk Score'] }}%;"
+                         role="meter"
+                         aria-label="Model risk score"
+                         aria-valuenow="{{ result['Risk Score'] }}"
+                         aria-valuemin="0"
+                         aria-valuemax="100">
+
+                        <div class="ring-inner">
+
+                            <div class="risk-number">
+
+                                {{ "%.2f"|format(result["Risk Score"]) }}%
+
+                            </div>
+
+                            <span>Model Risk Score</span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="status-badge">
+
+                        {% if result["Is Suspicious"] %}
+
+                            ⚠
+
+                        {% elif result["Review Required"] %}
+
+                            !
+
+                        {% else %}
+
+                            ✓
+
+                        {% endif %}
+
+                        {{ result["Display Status"] }}
+
+                    </div>
+
+                    {% if result["Review Required"] %}
+
+                        <p class="result-message">
+
+                            Model classification:
+                            {{ result["Prediction"] }}.
+
+                        </p>
+
+                        {% for reason in result["Review Reasons"] %}
+
+                            <p class="result-message">
+
+                                {{ reason }}
+
+                            </p>
+
+                        {% endfor %}
+
+                    {% endif %}
+
+                    <p class="score-note">
+
+                        Model output, not a verified probability of fraud.
+
+                    </p>
+
+                </div>
+
+
+                <!-- WARNING SIGNS -->
+
+                <div class="warning-section">
+
+                    <h3>
+
+                        <span class="warning-heading">⚠</span>
+
+                        Potential Warning Signs
+
+                    </h3>
+
+                    {% if result["Warning Signs"] %}
+
+                        {% for warning in result["Warning Signs"] %}
+
+                            <div class="warning-item">
+
+                                <span class="warning-icon">!</span>
+
+                                <span>{{ warning }}</span>
+
+                            </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <div class="no-warning">
+
+                            <span>✓</span>
+
+                            No rule-based warning signs found.
+
+                        </div>
+
+                    {% endif %}
+
+                    <p class="small-note">
+
+                        Warning signs indicate wording worth verifying.
+
+                    </p>
+
+                </div>
+
+
+                <!-- OCR RESULT -->
+
+                {% if result["Poster Provided"] %}
+
+                    <details class="ocr-result" open>
+
+                        <summary>
+
+                            <span class="summary-icon">▤</span>
+
+                            Extracted Poster Text
+
+                        </summary>
+
+                        {% if result["Extracted Poster Text"] %}
+
+                            <pre>{{ result["Extracted Poster Text"] }}</pre>
+
+                        {% else %}
+
+                            <p>No readable poster text was extracted.</p>
+
+                        {% endif %}
+
+                    </details>
+
+                {% endif %}
+
+                <div class="safety-notice">
+
+                    <div class="notice-icon">i</div>
+
+                    <p>
+                        Independently verify the employer before
+                        applying, paying money or sharing sensitive
+                        information. Poster-based predictions have
+                        not been validated on a labelled poster dataset.
+                    </p>
+
+                </div>
+
+                <a class="reset-button" href="/">
+
+                    ↻ Start New Analysis
+
+                </a>
+
+
+            {% else %}
+
+                <!-- EMPTY STATE -->
+
+                <div class="empty-state">
+
+                    <div class="scan-icon">
+
+                        <span>◎</span>
+
+                    </div>
+
+                    <h3>Ready to Analyse</h3>
+
+                    <p>
+
+                        Submit an advertisement or recruitment poster
+                        to view its risk score and potential warning signs.
+
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <!-- MODEL PERFORMANCE -->
+
+    {% if performance %}
+
+    <section class="card performance"
+             id="evaluation">
+
+        <div class="card-heading">
+
+            <div class="heading-icon teal-icon">▥</div>
+
+            <div>
+
+                <h2>Model Performance</h2>
+
+                <p>Results from the reserved test dataset.</p>
+
+            </div>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Model</th>
+                        <th>Accuracy</th>
+                        <th>Precision</th>
+                        <th>Recall</th>
+                        <th>F1 Score</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for row in performance %}
+
+                    <tr class="{{ 'fusion-row' if row['Model'] == 'Multimodal Deep Learning' else '' }}">
+
+                        <td>{{ row["Model"] }}</td>
+
+                        <td>
+                            {{ "%.2f"|format(row["Accuracy"] * 100) }}%
+                        </td>
+
+                        <td>
+                            {{ "%.2f"|format(row["Precision"] * 100) }}%
+                        </td>
+
+                        <td>
+                            {{ "%.2f"|format(row["Recall"] * 100) }}%
+                        </td>
+
+                        <td>
+                            {{ "%.2f"|format(row["F1 Score"] * 100) }}%
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="small-note">
+
+            These results evaluate text and structured metadata
+            classification, not poster image classification accuracy.
+
+        </p>
+
+    </section>
+
+    {% endif %}
+
+</main>
+
+
+<!-- FOOTER -->
+
+<footer>
+
+    <div class="footer-content">
+
+        <div>
+
+            <strong>JobShield AI</strong>
+
+            <p>Multimodal Fake Job Advertisement Detection</p>
+
+        </div>
+
+        <div class="developer">
+
+            Developed by
+
+            <strong>Siripuram Laharika</strong>
+
+        </div>
+
+    </div>
+
+</footer>
+
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+    const poster = document.getElementById("poster");
+
+    const preview = document.getElementById("imagePreview");
+
+    const analyseButton = document.getElementById("analyseButton");
+
+    let previewURL;
+
+
+    poster.addEventListener("change", function () {
+
+        if (previewURL) {
+            URL.revokeObjectURL(previewURL);
+        }
+
+        const file = this.files[0];
+
+        if (file) {
+
+            previewURL = URL.createObjectURL(file);
+
+            preview.src = previewURL;
+
+            preview.hidden = false;
+
+        } else {
+
+            preview.hidden = true;
+
+            preview.removeAttribute("src");
+
+        }
+
+    });
+
+
+    function loadExample(type) {
+
+        document.getElementById("poster").value = "";
+
+        preview.hidden = true;
+
+        preview.removeAttribute("src");
+
+        if (previewURL) {
+            URL.revokeObjectURL(previewURL);
+            previewURL = null;
+        }
+
+        document.querySelectorAll("select").forEach(
+            select => select.value = "Unknown"
+        );
+
+        if (type === "normal") {
+
+            document.getElementById("job_title").value =
+                "Junior Python Developer";
+
+            document.getElementById("job_description").value =
+                "We are hiring a Junior Python Developer with " +
+                "knowledge of Python, SQL and REST APIs. " +
+                "Candidates should have a relevant degree. " +
+                "The selection process includes a technical " +
+                "assessment and interview.";
+
+        } else {
+
+            document.getElementById("job_title").value =
+                "Online Data Entry Operator";
+
+            document.getElementById("job_description").value =
+                "Urgent hiring! Work from home and earn money fast. " +
+                "No experience required. Guaranteed income of " +
+                "Rs. 50,000 per week. Pay upfront registration " +
+                "fee of Rs. 999 to confirm your job immediately.";
+
+        }
+
+    }
+
+
+    document.getElementById("analysisForm").addEventListener(
+        "submit",
+        function () {
+
+            analyseButton.textContent = "Analysing Advertisement...";
+
+            analyseButton.disabled = true;
+
+        }
+    );
+
+
+    window.addEventListener("pageshow", function () {
+
+        analyseButton.textContent = "✦ Analyse Advertisement →";
+
+        analyseButton.disabled = false;
+
+    });
+
+</script>
+
+</body>
+
+</html>
