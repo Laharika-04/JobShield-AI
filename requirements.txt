@@ -11,3 +11,6 @@ safetensors==0.8.0
 pytesseract==0.3.13
 pillow==13.0.0
 gunicorn
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.16.0+cpu
+streamlit==1.65.0
