@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import shutil
 import torch
 import torch.nn as nn
 import pandas as pd
@@ -20,9 +21,20 @@ MODELS_PATH = PROJECT_ROOT / "models"
 
 DEVICE = torch.device("cpu")
 
-pytesseract.pytesseract.tesseract_cmd = (
-    r"C:\Program Files\Tesseract-OCR\tesseract.exe"
-)
+
+# =====================================
+# CROSS-PLATFORM TESSERACT CONFIGURATION
+# =====================================
+
+tesseract_path = shutil.which("tesseract")
+
+if tesseract_path is None:
+
+    tesseract_path = (
+        r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+    )
+
+pytesseract.pytesseract.tesseract_cmd = tesseract_path
 
 
 # =====================================
@@ -75,7 +87,7 @@ class MultimodalFraudDetection(nn.Module):
 
 
 # =====================================
-# LOAD TRAINED MODELS
+# LOAD TRAINED MODEL
 # =====================================
 
 checkpoint = torch.load(
@@ -89,11 +101,19 @@ metadata_bundle = joblib.load(
 )
 
 metadata_encoder = metadata_bundle["encoder"]
+
 metadata_columns = metadata_bundle["columns"]
 
 MODEL_NAME = checkpoint["model_name"]
+
 MAX_LENGTH = checkpoint["max_length"]
+
 THRESHOLD = checkpoint["threshold"]
+
+
+# =====================================
+# LOAD DISTILBERT
+# =====================================
 
 tokenizer = AutoTokenizer.from_pretrained(
     MODEL_NAME,
@@ -109,6 +129,11 @@ bert_model = AutoModel.from_pretrained(
 ).to(DEVICE)
 
 bert_model.eval()
+
+
+# =====================================
+# LOAD MULTIMODAL WEIGHTS
+# =====================================
 
 fusion_model = MultimodalFraudDetection(
     text_dim=checkpoint["text_dim"],
@@ -155,6 +180,7 @@ def extract_poster_text(image_path):
 def get_text_embedding(job_text, poster_text=""):
 
     job_text = job_text.strip()
+
     poster_text = poster_text.strip()
 
     if job_text and poster_text:
@@ -212,6 +238,7 @@ def identify_warning_signs(text):
     text = text.lower()
 
     patterns = {
+
         "registration fee":
             "Registration fee mentioned",
 
@@ -254,11 +281,17 @@ def identify_warning_signs(text):
 def get_metadata_options():
 
     return {
-        column: [str(value) for value in categories]
+
+        column: [
+            str(value)
+            for value in categories
+        ]
+
         for column, categories in zip(
             metadata_columns,
             metadata_encoder.categories_
         )
+
     }
 
 
@@ -315,6 +348,7 @@ def predict_job_fraud(
 ):
 
     if metadata is None:
+
         metadata = {}
 
     poster_text = ""
@@ -331,13 +365,11 @@ def predict_job_fraud(
             "Provide job text or a readable recruitment poster."
         )
 
-    # Text features
     text_vector = get_text_embedding(
         job_text,
         poster_text
     )
 
-    # Metadata features
     metadata_row = pd.DataFrame([{
 
         col: metadata.get(col, "Unknown")
@@ -362,7 +394,6 @@ def predict_job_fraud(
         dtype=torch.float32
     ).to(DEVICE)
 
-    # Model prediction
     with torch.inference_mode():
 
         output = fusion_model(
@@ -417,7 +448,7 @@ def predict_job_fraud(
 
 
 # =====================================
-# TEST BACKEND
+# BACKEND TEST
 # =====================================
 
 if __name__ == "__main__":

@@ -1,0 +1,13 @@
+venv/
+venv_ml/
+.venv/
+dataset/
+notebooks/
+results/
+.git/
+.vscode/
+**/__pycache__/
+*.pyc
+.env
+.env.*
+models/embeddings/
