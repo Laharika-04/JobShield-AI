@@ -315,8 +315,7 @@ The cloud deployment configuration has been prepared. The live application link 
 
 **Siripuram Laharika**
 
-B.Tech – Computer Science and Engineering (Data Science)  
-Anurag University
+
 
 Interested in Artificial Intelligence, Machine Learning, Deep Learning, Data Science and Full-Stack Development.
 
