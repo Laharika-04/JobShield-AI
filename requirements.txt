@@ -9,7 +9,7 @@ tokenizers==0.23.3
 huggingface-hub==2.8.0
 safetensors==0.8.0
 pytesseract==0.3.13
-pillow==13.0.0
+pillow>=12,<13
 gunicorn
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch==2.16.0+cpu
